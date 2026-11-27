@@ -18,6 +18,29 @@
   "bio_en": "Motion · Design · Open Source",
   "profile_bio": "AI 工程师",
   "reels": {
+    "ui": {
+      "repo": "ui-moments",
+      "site": "https://guanmo-ai.github.io/ui-moments/",
+      "kind_zh": "界面图鉴",
+      "kind_en": "INTERACTIVE UI",
+      "title": [
+        "UI Moments"
+      ],
+      "lines_zh": [
+        "可以直接上手的界面交互图鉴。",
+        "点按、拖动，查看控件与动效的实现。"
+      ],
+      "cta_zh": "打开图鉴",
+      "cta_en": "OPEN GALLERY",
+      "profile": {
+        "zh_lead": "可以直接上手的界面交互与动效图鉴。",
+        "zh": "试用按钮、旋钮、拖拽控件与加载动效，打开示例详情查看源码或复现方式。",
+        "en_lead": "A hands-on gallery of interactive UI and motion.",
+        "en": "Try buttons, dials, drag interactions and loaders, then open each example for source files or instructions to recreate it.",
+        "cta_zh": "图鉴",
+        "cta_en": "GALLERY"
+      }
+    },
     "motion": {
       "repo": "awesome-ai-motion",
       "site": "https://guanmo-ai.github.io/awesome-ai-motion/",
@@ -203,8 +226,9 @@
     }
   },
   "featured_reels": [
-    "motion",
+    "ui",
     "design",
+    "motion",
     "atlas",
     "agent"
   ]

@@ -179,11 +179,54 @@ def frame_end(d: Doc, H):
     d.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="17.5" fill="none" stroke="#fff" stroke-opacity=".07"/></g>')
 
 
-# ================================================================= REEL 01 · Awesome AI Motion
-def build_reel_motion(cfg):
+# ================================================================= UI Moments
+def build_reel_ui(cfg, no, mobile=False):
+    r = cfg["reels"]["ui"]
+    width, height = (720, 624) if mobile else (W, 540)
+    x = 48 if mobile else 64
+    panel_x, panel_y, panel_w, panel_h = (48, 263, 624, 260) if mobile else (542, 130, 674, 280)
+    bg, accent = "#10111B", "#BAB5F7"
+    title = f"REEL {no} · UI Moments — {r['kind_zh']}"
+    d = mobile_frame(title, bg, height) if mobile else Doc(width, height, title=title)
+    if not mobile:
+        frame_defs(d, height, bg)
+
+    d.defs.append(
+        '<radialGradient id="ui-glow" cx=".78" cy=".64" r=".65">'
+        '<stop stop-color="#342E55"/><stop offset="1" stop-color="#10111B"/></radialGradient>'
+    )
+    d.add(f'<rect width="{width}" height="{height}" fill="url(#ui-glow)"/>')
+    d.add(slate(d, x, 64 if mobile else 78, no, r["kind_zh"], r["kind_en"], accent=accent))
+    d.add(d.text(r["title"][0], S("iserif", 91 if mobile else 102, IVORY), x-3, 152 if mobile else 239))
+    for i, line in enumerate(r["lines_zh"]):
+        d.add(d.text(line, S("sans", 25 if mobile else 22, "#D0CADF"), x, (199 if mobile else 302)+i*33))
+    site = r["site"].removeprefix("https://").rstrip("/")
+    d.add(d.text(f"▶  {site}", S("mono_b", 18 if mobile else 15, accent, .06), x, 580 if mobile else 491))
+
+    with Image.open(IMG / "ui-moments-gallery.webp") as screenshot:
+        cropped = screenshot.crop((round(screenshot.width*.038), round(screenshot.height*.305),
+                                   round(screenshot.width*.961), round(screenshot.height*.94)))
+        preview = cover(cropped, panel_w*2, panel_h*2)
+    d.defs.append(
+        f'<clipPath id="ui-gallery"><rect x="{panel_x}" y="{panel_y}" width="{panel_w}" '
+        f'height="{panel_h}" rx="14"/></clipPath>'
+    )
+    d.add(f'<image href="{jpeg_uri(preview, 88)}" x="{panel_x}" y="{panel_y}" width="{panel_w}" '
+          f'height="{panel_h}" clip-path="url(#ui-gallery)"/>')
+    d.add(f'<rect x="{panel_x}" y="{panel_y}" width="{panel_w}" height="{panel_h}" rx="14" '
+          f'fill="none" stroke="{accent}" stroke-opacity=".28"/>')
+
+    if mobile:
+        return mobile_end(d)
+    frame_end(d, height)
+    return d
+
+
+# ================================================================= Awesome AI Motion
+def build_reel_motion(cfg, no):
     r = cfg["reels"]["motion"]
     H, BG = 540, "#100D12"
-    d = Doc(W, H, title=f"REEL 01 · {' '.join(r['title'])} — {''.join(r['lines_zh'])}")
+    d = Doc(W, H, title=f"REEL {no} · {' '.join(r['title'])} — {''.join(r['lines_zh'])}")
     FW, FH, GAP, BAND = 256, 144, 12, 26
     PITCH = FW + GAP
     frames = sorted((IMG / "frames").glob("*.jpg"))
@@ -225,7 +268,7 @@ def build_reel_motion(cfg):
     b(f'<g class="flk" opacity=".3"><ellipse cx="930" cy="270" rx="520" ry="300" fill="url(#beam)"/></g>')
     b(f'<rect width="{W}" height="{H}" fill="url(#fadeL)"/><rect width="{W}" height="{H}" fill="url(#fadeR)"/>')
     x = 64
-    b(slate(d, x, 78, "01", r["kind_zh"], r["kind_en"]))
+    b(slate(d, x, 78, no, r["kind_zh"], r["kind_en"]))
     ttl = S("iserif", 92, IVORY, -0.005)
     b(d.text(r["title"][0], ttl, x - 3, 172))
     b(d.text(r["title"][1], ttl, x - 3, 252))
@@ -256,12 +299,12 @@ def build_reel_motion(cfg):
     return d
 
 
-# ================================================================= REEL 02 · Design Style
-def build_reel_design(cfg):
+# ================================================================= Design Style
+def build_reel_design(cfg, no):
     r = cfg["reels"]["design"]
     H, BG = 540, "#12100E"
     BRED, BYEL, BBLU = "#DB3A26", "#F2B419", "#1F4FA3"
-    d = Doc(W, H, title=f"REEL 02 · Design Style — {r['subtitle_zh']} · {r['motto_zh']}")
+    d = Doc(W, H, title=f"REEL {no} · Design Style — {r['subtitle_zh']} · {r['motto_zh']}")
     d.defs.append(
         '<filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="18" stdDeviation="18" flood-color="#000" flood-opacity=".6"/></filter>'
         '<radialGradient id="warm" cx=".22" cy=".5" r=".55"><stop offset="0" stop-color="#5A3A1E" stop-opacity=".55"/><stop offset="1" stop-color="#5A3A1E" stop-opacity="0"/></radialGradient>'
@@ -286,7 +329,7 @@ def build_reel_design(cfg):
       f'<rect x="{372-131}" y="{262-164}" width="262" height="328" fill="none" stroke="#fff" stroke-opacity=".12"/></g></g>')
     b(f'<g class="f1"><g transform="rotate(-5 236 284)" filter="url(#sh)"><image href="{jpeg_uri(bauh, 80)}" x="{236-143}" y="{284-179}" width="286" height="358"/></g></g>')
     x = 620
-    b(slate(d, x, 72, "02", r["kind_zh"], r["kind_en"]))
+    b(slate(d, x, 72, no, r["kind_zh"], r["kind_en"]))
     # bauhaus trio
     tx = W - 64
     b(f'<g class="tr"><polygon points="{tx-11},{88} {tx+11},{88} {tx},{67}" fill="{BYEL}"/></g>')
@@ -320,11 +363,11 @@ def build_reel_design(cfg):
     return d
 
 
-# ================================================================= REEL 03 · Awesome X Growth
-def build_reel_xgrowth(cfg):
+# ================================================================= Awesome X Growth
+def build_reel_xgrowth(cfg, no):
     r = cfg["reels"]["xgrowth"]
     H, BG = 540, "#0B0B0B"
-    d = Doc(W, H, title=f"REEL 03 · {' '.join(r['title'])} — {''.join(r['lines_zh'])}")
+    d = Doc(W, H, title=f"REEL {no} · {' '.join(r['title'])} — {''.join(r['lines_zh'])}")
     d.defs.append(
         '<radialGradient id="lamp" cx=".74" cy=".42" r=".55"><stop offset="0" stop-color="#fff" stop-opacity=".07"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
     )
@@ -351,7 +394,7 @@ def build_reel_xgrowth(cfg):
     b(f'<rect width="{W}" height="{H}" fill="url(#lamp)"/>')
     # giant faint 94
     x = 64
-    b(slate(d, x, 78, "03", r["kind_zh"], r["kind_en"], accent=RED))
+    b(slate(d, x, 78, no, r["kind_zh"], r["kind_en"], accent=RED))
     ttl = S("iserif", 88, IVORY, -0.005)
     b(d.text(r["title"][0], ttl, x - 3, 170))
     b(d.text(r["title"][1], ttl, x - 3, 248))
@@ -401,8 +444,8 @@ def build_reel_xgrowth(cfg):
 
 
 
-# ================================================================= REELS 03–04 · Three Atlas / Awesome Agent MCP
-def build_reel_atlas(cfg, mobile=False):
+# ================================================================= Three Atlas / Awesome Agent MCP
+def build_reel_atlas(cfg, no, mobile=False):
     r = cfg["reels"]["atlas"]
     width, height = (720, 660) if mobile else (W, 540)
     d = Doc(width, height, title="Three Atlas · 三维图鉴 · 三个世界的循环预告")
@@ -451,7 +494,7 @@ def build_reel_atlas(cfg, mobile=False):
         d.add(f'<g class="near" style="animation-delay:-{i*.61:.2f}s"><circle cx="{sx}" cy="{sy}" r="{1.2+(i%3)*.6}" fill="#E2CBFF" opacity=".6"/></g>')
     d.add(f'<g class="flare"><rect x="-300" y="{359 if mobile else 318}" width="550" height="1.4" fill="url(#atlas-flare)"/></g>')
     x = 48 if mobile else 64
-    d.add(slate(d, x, 60 if mobile else 78, "03", r["kind_zh"], r["kind_en"], accent="#C1AAF4"))
+    d.add(slate(d, x, 60 if mobile else 78, no, r["kind_zh"], r["kind_en"], accent="#C1AAF4"))
     if mobile:
         d.add(d.text("Three Atlas", S("iserif", 76, IVORY), x-2, 145))
         d.add(d.text(r["lines_zh"][0], S("sans_med", 29, MUTE), x, 205))
@@ -481,7 +524,7 @@ def build_reel_atlas(cfg, mobile=False):
     return d
 
 
-def build_reel_agent(cfg, mobile=False):
+def build_reel_agent(cfg, no, mobile=False):
     r = cfg["reels"]["agent"]
     width, height = (720, 660) if mobile else (W, 540)
     d = Doc(width, height, title="Awesome Agent MCP · 连接真实世界 · 动态片头")
@@ -557,7 +600,7 @@ def build_reel_agent(cfg, mobile=False):
     d.add('</g>')
     d.add(f'<g class="beam"><rect x="-400" y="{oy+cy}" width="600" height="1.5" fill="url(#agent-beam)"/></g>')
     x = 48 if mobile else 64
-    d.add(slate(d, x, 60 if mobile else 78, "04", r["kind_zh"], r["kind_en"]))
+    d.add(slate(d, x, 60 if mobile else 78, no, r["kind_zh"], r["kind_en"]))
     for i, line in enumerate(r["title"]):
         d.add(d.text(line, S("iserif", 72 if mobile else 88, IVORY), x-3, (140 if mobile else 178)+i*(72 if mobile else 84)))
     if mobile:
@@ -687,9 +730,8 @@ def build_mobile_hero(cfg):
     return mobile_end(d)
 
 
-def build_mobile_reel(cfg, key):
+def build_mobile_reel(cfg, key, no):
     r = cfg["reels"][key]
-    no = {"motion": "01", "design": "02", "xgrowth": "03"}[key]
     bg = {"motion": "#100D12", "design": "#12100E", "xgrowth": "#0B0B0B"}[key]
     d = mobile_frame(" ".join(r["title"]) + " · " + r["desc_zh_bold"], bg, height=660)
     accent = RED if key == "xgrowth" else GOLD
@@ -798,8 +840,8 @@ def build_readme(cfg):
         repo = f"https://github.com/{u}/{item['repo']}"
         if i > 1:
             lines.extend(['<picture><source media="(prefers-color-scheme: dark)" srcset="assets/separator-dark.svg"><img src="assets/separator-light.svg" width="100%" alt=""></picture>', ""])
-        lines.extend([f'<h3>0{i} / {escape(" ".join(item["title"]))}</h3>', ""])
-        lines.extend([f'<a href="{repo}">' + responsive_image(f"reel-0{i}-{key}", " ".join(item["title"]), versioned=key in ("atlas", "agent")) + "</a>", ""])
+        lines.extend([f'<h3>{i:02} / {escape(" ".join(item["title"]))}</h3>', ""])
+        lines.extend([f'<a href="{repo}">' + responsive_image(f"reel-{i:02}-{key}", " ".join(item["title"]), versioned=key in ("ui", "atlas", "agent")) + "</a>", ""])
         zh = f'<b>{escape(text["zh_lead"])}</b><br>{escape(text["zh"])}'
         en = f'<b>{escape(text["en_lead"])}</b> {escape(text["en"])}'
         lines.extend([f'<p align="left" lang="zh-CN">{zh}</p>', "", f'<p align="left" lang="en">{en}</p>', ""])
@@ -817,21 +859,32 @@ def main():
     cfg = json.loads((SRC / "config.json").read_text(encoding="utf-8"))
     only = set(args.assets)
     R = cfg["reels"]
-    builders = {"hero": build_hero, "reel-01-motion": build_reel_motion, "reel-02-design": build_reel_design,
-                "reel-03-xgrowth": build_reel_xgrowth, "footer": build_footer,
-                "reel-03-atlas": build_reel_atlas, "reel-04-agent": build_reel_agent}
-    builders.update({
+    reel_builders = {
+        "ui": (build_reel_ui, lambda c, no: build_reel_ui(c, no, mobile=True)),
+        "motion": (build_reel_motion, lambda c, no: build_mobile_reel(c, "motion", no)),
+        "design": (build_reel_design, lambda c, no: build_mobile_reel(c, "design", no)),
+        "xgrowth": (build_reel_xgrowth, lambda c, no: build_mobile_reel(c, "xgrowth", no)),
+        "atlas": (build_reel_atlas, lambda c, no: build_reel_atlas(c, no, mobile=True)),
+        "agent": (build_reel_agent, lambda c, no: build_reel_agent(c, no, mobile=True)),
+    }
+    builders = {
+        "hero": build_hero,
+        "footer": build_footer,
         "mobile/hero": build_mobile_hero,
-        "mobile/reel-01-motion": lambda c: build_mobile_reel(c, "motion"),
-        "mobile/reel-02-design": lambda c: build_mobile_reel(c, "design"),
-        "mobile/reel-03-xgrowth": lambda c: build_mobile_reel(c, "xgrowth"),
-        "mobile/reel-03-atlas": lambda c: build_reel_atlas(c, mobile=True),
-        "mobile/reel-04-agent": lambda c: build_reel_agent(c, mobile=True),
         "mobile/footer": lambda c: build_footer(c, mobile=True),
-    })
-    for i, k in enumerate(cfg["featured_reels"], 1):
+    }
+    positions = {key: f"{i:02}" for i, key in enumerate(cfg["featured_reels"], 1)}
+    # Keep the archived X Growth cards buildable when the project is off the profile.
+    for key, no in {"xgrowth": "03", **positions}.items():
+        desktop, mobile = reel_builders[key]
+        name = f"reel-{no}-{key}"
+        builders[name] = lambda c, fn=desktop, no=no: fn(c, no)
+        builders[f"mobile/{name}"] = lambda c, fn=mobile, no=no: fn(c, no)
+    for key, no in positions.items():
         for th in THEMES:
-            builders[f"divider-0{i}-{th}"] = (lambda c, i=i, k=k, th=th: build_divider(f"0{i}", R[k]["kind_zh"], R[k]["kind_en"], th))
+            builders[f"divider-{no}-{th}"] = (
+                lambda c, no=no, key=key, th=th: build_divider(no, R[key]["kind_zh"], R[key]["kind_en"], th)
+            )
     for k in cfg["featured_reels"]:
         builders[f"btn-{k}"] = (lambda c, k=k: build_button("play", R[k]["cta_zh"], R[k]["cta_en"]))
     builders["btn-x"] = lambda c: build_button("x", "关注", "@" + c["x_handle"])

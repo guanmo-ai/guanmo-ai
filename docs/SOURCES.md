@@ -44,3 +44,7 @@
 - `src/images/atlas-corallum.webp`：同一账号 Three Atlas 的真实作品封面，取自 [lumen-corallum-1440.webp](https://github.com/guanmo-ai/three-atlas/blob/2d173d6ac75f39da27e035f0badd5d260bd02b29/public/media/lumen-corallum-1440.webp)。
 - `src/images/atlas-vale.webp`：同一账号 Three Atlas 的真实作品封面，取自 [endless-vale-1440.webp](https://github.com/guanmo-ai/three-atlas/blob/2d173d6ac75f39da27e035f0badd5d260bd02b29/public/media/endless-vale-1440.webp)。
 - 镜头缩放、交叉淡入淡出、接触印相式缩略图、取景器与光线由 SVG / CSS 绘制。MCP 旋转装置、核心和连接动画为本仓库绘制，未引入第三方图像或商标。
+
+## UI Moments 画面
+
+- `src/images/ui-moments-gallery.webp`：同一账号的 [UI Moments 图鉴截图](https://github.com/guanmo-ai/ui-moments/blob/c9eece0fe425ee7dfe97d162d39d1665c3bf9368/docs/gallery-preview.png)，转为 WebP 后用于桌面和手机封面。
