@@ -47,4 +47,4 @@
 
 ## UI Moments 画面
 
-- `src/images/ui-moments-gallery.webp`：同一账号的 [UI Moments 图鉴截图](https://github.com/guanmo-ai/ui-moments/blob/c9eece0fe425ee7dfe97d162d39d1665c3bf9368/docs/gallery-preview.png)，转为 WebP 后用于桌面和手机封面。
+- `src/images/ui-moments-frames/`：截取同一账号 [UI Moments 的公开原创示例](https://github.com/guanmo-ai/ui-moments/tree/cd49fd207d9333d3c442ffdbf39a9b3b055d358f/gallery/originals)，包含旋钮、色轮、果冻方块、拉绳灯、磁吸点阵、滚轮步进器、墨滴开关、抛硬币、涟漪板、潮汐进度、环形菜单和波形控件。镜头采用示例原有的浅色和深色主题，并保留实际操作后的状态。

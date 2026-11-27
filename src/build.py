@@ -179,42 +179,93 @@ def frame_end(d: Doc, H):
     d.add(f'<rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="17.5" fill="none" stroke="#fff" stroke-opacity=".07"/></g>')
 
 
+def define_film_strip(d, strip_id, frames, frame_size, gap, band):
+    """Define one repeatable length of film; callers position and animate its copies."""
+    frame_w, frame_h = frame_size
+    pitch = frame_w + gap
+    length = pitch * len(frames)
+    strip = [f'<g id="{strip_id}"><rect width="{length}" height="{frame_h+2*band}" fill="#17130F"/>'
+             f'<rect width="{length}" height="{band}" fill="url(#sp)"/>'
+             f'<rect y="{frame_h+band}" width="{length}" height="{band}" fill="url(#sp)"/>']
+    for i, frame in enumerate(frames):
+        with Image.open(frame) as image:
+            still = cover(image, 384, 216)
+        strip.append(f'<image href="{jpeg_uri(still, 70)}" x="{i*pitch+gap/2}" y="{band}" '
+                     f'width="{frame_w}" height="{frame_h}" preserveAspectRatio="xMidYMid slice"/>')
+    d.defs.append("".join(strip) + "</g>")
+    return length
+
+
 # ================================================================= UI Moments
 def build_reel_ui(cfg, no, mobile=False):
     r = cfg["reels"]["ui"]
-    width, height = (720, 624) if mobile else (W, 540)
+    width, height = (720, 668) if mobile else (W, 540)
     x = 48 if mobile else 64
-    panel_x, panel_y, panel_w, panel_h = (48, 263, 624, 260) if mobile else (542, 130, 674, 280)
-    bg, accent = "#10111B", "#BAB5F7"
+    bg, accent = "#100E17", "#D0BEF0"
     title = f"REEL {no} · UI Moments — {r['kind_zh']}"
     d = mobile_frame(title, bg, height) if mobile else Doc(width, height, title=title)
     if not mobile:
         frame_defs(d, height, bg)
 
+    frame_size, gap, band = ((208, 117), 9, 18) if mobile else ((248, 139.5), 10, 24)
+    pitch = frame_size[0] + gap
+    holes_per_frame = 10
+    hole_pitch = pitch / holes_per_frame
+    frames = sorted((IMG / "ui-moments-frames").glob("*.webp"))
+    if len(frames) != 12:
+        raise ValueError("UI Moments 封面需要两条胶片，每条六帧。")
     d.defs.append(
-        '<radialGradient id="ui-glow" cx=".78" cy=".64" r=".65">'
-        '<stop stop-color="#342E55"/><stop offset="1" stop-color="#10111B"/></radialGradient>'
+        f'<pattern id="sp" width="{hole_pitch}" height="{band}" patternUnits="userSpaceOnUse">'
+        f'<rect x="5" y="{band*.32}" width="{hole_pitch*.53}" height="{band*.35}" rx="2" '
+        'fill="#D8CDB8" fill-opacity=".43"/></pattern>'
+        '<radialGradient id="ui-glow" cx=".76" cy=".59" r=".59">'
+        '<stop stop-color="#483454"/><stop offset="1" stop-color="#100E17"/></radialGradient>'
+        '<radialGradient id="ui-light">'
+        '<stop stop-color="#DEC4F5" stop-opacity=".22"/><stop offset="1" stop-color="#DEC4F5" stop-opacity="0"/></radialGradient>'
+        f'<linearGradient id="ui-vignette" x2="0" y2="1"><stop stop-color="{bg}"/>'
+        f'<stop offset="{.31 if mobile else .04}" stop-color="{bg}" stop-opacity="{.95 if mobile else .6}"/>'
+        f'<stop offset="{.43 if mobile else .16}" stop-color="{bg}" stop-opacity="0"/>'
+        f'<stop offset="{.82 if mobile else .91}" stop-color="{bg}" stop-opacity="0"/>'
+        f'<stop offset="1" stop-color="{bg}" stop-opacity=".96"/></linearGradient>'
+    )
+    if not mobile:
+        d.defs.append(
+            f'<linearGradient id="ui-copy"><stop offset=".28" stop-color="{bg}"/>'
+            f'<stop offset=".39" stop-color="{bg}" stop-opacity=".97"/>'
+            f'<stop offset=".59" stop-color="{bg}" stop-opacity="0"/>'
+            f'<stop offset=".9" stop-color="{bg}" stop-opacity="0"/>'
+            f'<stop offset="1" stop-color="{bg}" stop-opacity=".5"/></linearGradient>'
+        )
+    length = define_film_strip(d, "ui-upper", frames[:6], frame_size, gap, band)
+    define_film_strip(d, "ui-lower", frames[6:], frame_size, gap, band)
+    d.css.append(
+        f'@keyframes uiFilmLeft{{to{{transform:translateX(-{length}px)}}}}'
+        f'@keyframes uiFilmRight{{to{{transform:translateX({length}px)}}}}'
+        '.ui-film-left{animation:uiFilmLeft 36s linear infinite}'
+        '.ui-film-right{animation:uiFilmRight 40s linear infinite}'
+        '@keyframes uiExposure{0%,100%{transform:translateX(-40px);opacity:.22}50%{transform:translateX(65px);opacity:.56}}'
+        '.ui-exposure{animation:uiExposure 12s ease-in-out infinite;opacity:.3}'
     )
     d.add(f'<rect width="{width}" height="{height}" fill="url(#ui-glow)"/>')
-    d.add(slate(d, x, 64 if mobile else 78, no, r["kind_zh"], r["kind_en"], accent=accent))
-    d.add(d.text(r["title"][0], S("iserif", 91 if mobile else 102, IVORY), x-3, 152 if mobile else 239))
-    for i, line in enumerate(r["lines_zh"]):
-        d.add(d.text(line, S("sans", 25 if mobile else 22, "#D0CADF"), x, (199 if mobile else 302)+i*33))
-    site = r["site"].removeprefix("https://").rstrip("/")
-    d.add(d.text(f"▶  {site}", S("mono_b", 18 if mobile else 15, accent, .06), x, 580 if mobile else 491))
 
-    with Image.open(IMG / "ui-moments-gallery.webp") as screenshot:
-        cropped = screenshot.crop((round(screenshot.width*.038), round(screenshot.height*.305),
-                                   round(screenshot.width*.961), round(screenshot.height*.94)))
-        preview = cover(cropped, panel_w*2, panel_h*2)
-    d.defs.append(
-        f'<clipPath id="ui-gallery"><rect x="{panel_x}" y="{panel_y}" width="{panel_w}" '
-        f'height="{panel_h}" rx="14"/></clipPath>'
-    )
-    d.add(f'<image href="{jpeg_uri(preview, 88)}" x="{panel_x}" y="{panel_y}" width="{panel_w}" '
-          f'height="{panel_h}" clip-path="url(#ui-gallery)"/>')
-    d.add(f'<rect x="{panel_x}" y="{panel_y}" width="{panel_w}" height="{panel_h}" rx="14" '
-          f'fill="none" stroke="{accent}" stroke-opacity=".28"/>')
+    origin, upper_y, lower_y = (-105, 274, 440) if mobile else (408, 55, 286)
+    d.add(f'<g transform="rotate(-7 {width*.66} {height*.5})">')
+    d.add(f'<g transform="translate({origin} {upper_y})"><g class="ui-film-left">'
+          f'<use href="#ui-upper"/><use href="#ui-upper" x="{length}"/></g></g>')
+    d.add(f'<g transform="translate({origin-65} {lower_y})"><g class="ui-film-right">'
+          f'<use href="#ui-lower" x="-{length}"/><use href="#ui-lower"/></g></g></g>')
+    d.add(f'<ellipse class="ui-exposure" cx="{width*.72}" cy="{height*.52}" '
+          f'rx="{width*.42}" ry="{height*.65}" fill="url(#ui-light)"/>')
+    d.add(f'<rect width="{width}" height="{height}" fill="url(#ui-vignette)"/>')
+    if not mobile:
+        d.add(f'<rect width="{width}" height="{height}" fill="url(#ui-copy)"/>')
+
+    d.add(slate(d, x, 64 if mobile else 78, no, r["kind_zh"], r["kind_en"], accent=accent))
+    d.add(d.text(r["title"][0], S("iserif", 100 if mobile else 105, IVORY), x-3, 153 if mobile else 232))
+    for i, line in enumerate(r["lines_zh"]):
+        d.add(d.text(line, S("sans", 25 if mobile else 22, "#D0CADF"), x, (201 if mobile else 305)+i*33))
+    site = r["site"].removeprefix("https://").rstrip("/")
+    d.add(d.text(f"▶  {site}", S("mono_b", 18 if mobile else 15, accent, .06), x, 638 if mobile else 494))
 
     if mobile:
         return mobile_end(d)
@@ -228,21 +279,13 @@ def build_reel_motion(cfg, no):
     H, BG = 540, "#100D12"
     d = Doc(W, H, title=f"REEL {no} · {' '.join(r['title'])} — {''.join(r['lines_zh'])}")
     FW, FH, GAP, BAND = 256, 144, 12, 26
-    PITCH = FW + GAP
     frames = sorted((IMG / "frames").glob("*.jpg"))
     half = len(frames) // 2
-    L = PITCH * half
     holes = (f'<pattern id="sp" width="22" height="{BAND}" patternUnits="userSpaceOnUse">'
              f'<rect x="5" y="8.5" width="12" height="9" rx="2.2" fill="#D8CDB8" fill-opacity=".42"/></pattern>')
     d.defs.append(holes)
-    for k, chunk in (("sA", frames[:half]), ("sB", frames[half:])):
-        g = [f'<g id="{k}"><rect width="{L}" height="{FH+2*BAND}" fill="#17130F"/>'
-             f'<rect width="{L}" height="{BAND}" fill="url(#sp)"/><rect y="{FH+BAND}" width="{L}" height="{BAND}" fill="url(#sp)"/>']
-        for i, fp in enumerate(chunk):
-            im = cover(Image.open(fp), 384, 216)
-            g.append(f'<image href="{jpeg_uri(im, 70)}" x="{i*PITCH+GAP/2}" y="{BAND}" width="{FW}" height="{FH}" preserveAspectRatio="xMidYMid slice"/>')
-        g.append("</g>")
-        d.defs.append("".join(g))
+    L = define_film_strip(d, "sA", frames[:half], (FW, FH), GAP, BAND)
+    define_film_strip(d, "sB", frames[half:], (FW, FH), GAP, BAND)
     d.defs.append(
         f'<linearGradient id="fadeL" x1="0" x2="1"><stop offset="0" stop-color="{BG}"/><stop offset=".38" stop-color="{BG}" stop-opacity=".97"/>'
         f'<stop offset=".56" stop-color="{BG}" stop-opacity="0"/></linearGradient>'
@@ -808,25 +851,37 @@ def build_profile_button(zh, en, primary=False, theme="light"):
 
 
 # ================================================================= README
-def responsive_image(name, alt, versioned=False):
+def responsive_image(name, alt, versioned=False, reduced_motion=False):
     from html import escape
 
-    def asset_url(path):
-        if not versioned:
+    def asset_url(path, still=False):
+        if not versioned and not still:
             return path
         source = ROOT / path
-        content = source.read_bytes()
+        static_source = ROOT / "preview/static" / Path(path).relative_to("assets")
+        content = (static_source if still else source).read_bytes()
         version = hashlib.sha256(content).hexdigest()[:12]
-        versioned_path = Path(path).with_name(f"{source.stem}.{version}{source.suffix}")
+        variant = ".still" if still else ""
+        versioned_path = Path(path).with_name(f"{source.stem}{variant}.{version}{source.suffix}")
         (ROOT / versioned_path).write_bytes(content)
         # The local preview's pause button swaps assets/ for preview/static/.
-        static_source = ROOT / "preview/static" / Path(path).relative_to("assets")
         static_target = ROOT / "preview/static" / versioned_path.relative_to("assets")
         static_target.write_bytes(static_source.read_bytes())
         return versioned_path.as_posix()
 
-    return (f'<picture><source media="(max-width: 767px)" srcset="{asset_url(f"assets/mobile/{name}.svg")}">'
-            f'<img src="{asset_url(f"assets/{name}.svg")}" width="100%" alt="{escape(alt, quote=True)}"></picture>')
+    desktop = f"assets/{name}.svg"
+    mobile = f"assets/mobile/{name}.svg"
+    mobile_media = "(max-width: 767px)"
+    variants = []
+    if reduced_motion:
+        reduced = "(prefers-reduced-motion: reduce)"
+        variants.extend([
+            f'<source media="{reduced} and {mobile_media}" srcset="{asset_url(mobile, still=True)}">',
+            f'<source media="{reduced}" srcset="{asset_url(desktop, still=True)}">',
+        ])
+    variants.append(f'<source media="{mobile_media}" srcset="{asset_url(mobile)}">')
+    variants.append(f'<img src="{asset_url(desktop)}" width="100%" alt="{escape(alt, quote=True)}">')
+    return "<picture>" + "".join(variants) + "</picture>"
 
 
 def build_readme(cfg):
@@ -841,7 +896,11 @@ def build_readme(cfg):
         if i > 1:
             lines.extend(['<picture><source media="(prefers-color-scheme: dark)" srcset="assets/separator-dark.svg"><img src="assets/separator-light.svg" width="100%" alt=""></picture>', ""])
         lines.extend([f'<h3>{i:02} / {escape(" ".join(item["title"]))}</h3>', ""])
-        lines.extend([f'<a href="{repo}">' + responsive_image(f"reel-{i:02}-{key}", " ".join(item["title"]), versioned=key in ("ui", "atlas", "agent")) + "</a>", ""])
+        cover_image = responsive_image(
+            f"reel-{i:02}-{key}", " ".join(item["title"]),
+            versioned=key in ("ui", "atlas", "agent"), reduced_motion=key == "ui",
+        )
+        lines.extend([f'<a href="{repo}">{cover_image}</a>', ""])
         zh = f'<b>{escape(text["zh_lead"])}</b><br>{escape(text["zh"])}'
         en = f'<b>{escape(text["en_lead"])}</b> {escape(text["en"])}'
         lines.extend([f'<p align="left" lang="zh-CN">{zh}</p>', "", f'<p align="left" lang="en">{en}</p>', ""])

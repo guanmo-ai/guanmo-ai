@@ -2,7 +2,7 @@
 
 <h3>01 / UI Moments</h3>
 
-<a href="https://github.com/guanmo-ai/ui-moments"><picture><source media="(max-width: 767px)" srcset="assets/mobile/reel-01-ui.877444b5c5dc.svg"><img src="assets/reel-01-ui.d83bdb31cd1a.svg" width="100%" alt="UI Moments"></picture></a>
+<a href="https://github.com/guanmo-ai/ui-moments"><picture><source media="(prefers-reduced-motion: reduce) and (max-width: 767px)" srcset="assets/mobile/reel-01-ui.still.e1e9069ad9a8.svg"><source media="(prefers-reduced-motion: reduce)" srcset="assets/reel-01-ui.still.7e2b86ab0deb.svg"><source media="(max-width: 767px)" srcset="assets/mobile/reel-01-ui.4a62e3b431d3.svg"><img src="assets/reel-01-ui.129edb0b1abe.svg" width="100%" alt="UI Moments"></picture></a>
 
 <p align="left" lang="zh-CN"><b>可以直接上手的界面交互与动效图鉴。</b><br>试用按钮、旋钮、拖拽控件与加载动效，打开示例详情查看源码或复现方式。</p>
 
